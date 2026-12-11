@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6417b6">
+  <title>Guess the Number!</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffc85f;
+      --card: #fff4d5;
+      --ink: #3d175d;
+      --muted: #80638d;
+      --purple: #6417b6;
+      --violet: #7225c7;
+      --pink: #f56db5;
+      --green: #168653;
+      --red: #c13c5b;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px 16px;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 12%, #ffe49c 0 5px, transparent 6px),
+        radial-gradient(circle at 90% 77%, #f9a7c7 0 6px, transparent 7px),
+        var(--bg);
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { width: min(100%, 530px); }
+    .topbar {
+      position: relative;
+      overflow: hidden;
+      padding: 18px 22px 17px;
+      color: white;
+      background: var(--purple);
+      border-radius: 22px 22px 10px 10px;
+      box-shadow: 0 8px 0 #4c108e;
+    }
+    .topbar::after, .topbar::before {
+      content: ""; position: absolute; border-radius: 50%; background: #7b36c8;
+    }
+    .topbar::before { width: 120px; height: 120px; right: 42px; top: -83px; }
+    .topbar::after { width: 48px; height: 48px; right: 16px; bottom: -28px; }
+    .brand { position: relative; z-index: 1; font-size: clamp(21px, 5vw, 28px); font-weight: 900; letter-spacing: .03em; }
+    .tagline { position: relative; z-index: 1; margin-top: 4px; color: #eadbff; font-size: 13px; }
+    .question-mark { position: absolute; z-index: 1; right: 24px; top: 17px; color: #ffe68a; font-size: 34px; font-weight: 900; }
+    .panel {
+      margin-top: 14px;
+      padding: 22px;
+      background: rgba(255, 244, 213, .96);
+      border: 2px solid rgba(100, 23, 182, .13);
+      border-radius: 18px;
+      box-shadow: 0 7px 0 rgba(100, 23, 182, .16);
+    }
+    .screen[hidden] { display: none; }
+    .hero { text-align: center; padding: 5px 0 12px; }
+    .mascot {
+      width: 156px; height: 156px; margin: 0 auto 4px; position: relative;
+      display: grid; place-items: center; border-radius: 50%;
+      background: linear-gradient(145deg, #f5adff, #a96ae6);
+      box-shadow: inset 0 -8px 0 rgba(76, 16, 142, .13), 0 8px 0 #e9a3d1;
+      animation: bob 2.8s ease-in-out infinite;
+    }
+    .mascot::before, .mascot::after { content: "✦"; position: absolute; color: #fff0a8; font-size: 21px; }
+    .mascot::before { top: 17px; left: 18px; }
+    .mascot::after { right: 14px; bottom: 21px; font-size: 16px; }
+    .mascot-face { font-size: 78px; line-height: 1; filter: drop-shadow(0 3px 0 rgba(61,23,93,.12)); }
+    @keyframes bob { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
+    h1, h2, p { margin-top: 0; }
+    .welcome-title { margin: 13px 0 6px; font-size: 23px; }
+    .welcome-copy { margin: 0 auto; max-width: 365px; color: var(--muted); line-height: 1.5; }
+    .primary, .secondary, .text-button {
+      border: 0; border-radius: 12px; font-weight: 800; transition: transform .12s, filter .12s;
+    }
+    .primary:hover, .secondary:hover, .text-button:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    .primary:active, .secondary:active, .text-button:active { transform: translateY(1px); }
+    .primary { width: 100%; padding: 14px 18px; color: white; background: var(--purple); box-shadow: 0 4px 0 #4c108e; }
+    .mode-card { margin-top: 15px; padding: 14px 16px; background: #fff0c5; border-radius: 14px; }
+    .mode-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    label, .eyebrow { font-size: 12px; font-weight: 900; letter-spacing: .07em; }
+    select {
+      min-width: 132px; border: 2px solid #e6d8f0; border-radius: 10px; padding: 8px 11px;
+      color: var(--ink); background: #fffaf0; font-weight: 700;
+    }
+    .mode-description { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+    .fact-card { margin-top: 14px; padding: 14px 15px; border-radius: 14px; background: #f6ae4f; }
+    .fact-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .fact-title { color: #5c2588; font-size: 11px; font-weight: 900; letter-spacing: .06em; }
+    .text-button { padding: 6px 9px; background: #ffe3a0; color: var(--purple); font-size: 11px; }
+    .fact-text { margin: 6px 0 0; font-size: 13px; line-height: 1.45; }
+    .footer-note { margin: 15px 0 0; text-align: center; color: #774c70; font-size: 12px; font-weight: 750; }
+    .game-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .secondary { padding: 8px 12px; color: var(--purple); background: #ffe8ae; font-size: 12px; }
+    .challenge { font-size: 11px; font-weight: 900; letter-spacing: .08em; }
+    .game-card { text-align: center; }
+    .range { margin: 0; color: var(--purple); font-size: 23px; }
+    .instruction { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .feedback { min-height: 52px; margin: 14px 0 8px; display: grid; place-items: center; font-weight: 800; line-height: 1.35; }
+    .feedback.info { color: var(--violet); }
+    .feedback.success { color: var(--green); }
+    .feedback.error { color: var(--red); }
+    .guess-row { display: flex; gap: 9px; }
+    .guess-input {
+      width: 100%; min-width: 0; padding: 11px 14px; text-align: center; font-size: 23px; font-weight: 800;
+      color: var(--ink); background: white; border: 2px solid #e6d8f0; border-radius: 12px; outline: none;
+    }
+    .guess-input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(100,23,182,.12); }
+    .guess-input::placeholder { color: #c8b9d1; }
+    .guess-button { margin-top: 11px; }
+    .hint-button { margin-top: 9px; width: 100%; padding: 12px; color: var(--purple); background: #ede0fa; }
+    .attempts { display: flex; justify-content: space-between; margin: 17px 0 8px; font-size: 12px; font-weight: 850; }
+    .progress-track { height: 11px; overflow: hidden; background: #f5dda0; border-radius: 99px; }
+    .progress-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #7225c7, #f56db5); border-radius: inherit; transition: width .25s ease; }
+    .best { margin: 10px 0 0; color: var(--muted); text-align: left; font-size: 12px; }
+    .again { margin-top: 13px; background: #8e43d0; box-shadow: 0 4px 0 #6417b6; }
+    .toast { min-height: 18px; margin: 8px 0 0; color: var(--red); font-size: 12px; }
+    @media (max-width: 420px) {
+      body { padding: 13px 10px; }
+      .panel { padding: 17px; }
+      .mascot { width: 136px; height: 136px; }
+      .mascot-face { font-size: 68px; }
+      .range { font-size: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">GUESS THE NUMBER</div>
+      <div class="tagline">A bright little brain game</div>
+      <div class="question-mark" aria-hidden="true">?</div>
+    </header>
+
+    <section id="home" class="panel screen" aria-labelledby="welcome-title">
+      <div class="hero">
+        <div class="mascot" aria-hidden="true"><span class="mascot-face">🧙🏻‍♂️</span></div>
+        <h1 id="welcome-title" class="welcome-title">Ready to play?</h1>
+        <p class="welcome-copy">Find the hidden number before your chances run out. Pick a level and become a number wizard!</p>
+      </div>
+      <button id="play" class="primary">LET'S PLAY&nbsp; ▶</button>
+      <div class="mode-card">
+        <div class="mode-row">
+          <label for="difficulty">GAME MODE</label>
+          <select id="difficulty" aria-label="Choose difficulty">
+            <option>Easy</option><option selected>Medium</option><option>Hard</option>
+          </select>
+        </div>
+        <p id="mode-description" class="mode-description"></p>
+      </div>
+      <div class="fact-card">
+        <div class="fact-head"><span class="fact-title">NUMBER FUN FACT</span><button id="another-fact" class="text-button">ANOTHER</button></div>
+        <p id="fact" class="fact-text"></p>
+      </div>
+      <p class="footer-note">Pick a level · Make your guess · Become a number wizard!</p>
+    </section>
+
+    <section id="game" class="screen" hidden aria-label="Number guessing game">
+      <div class="game-nav">
+        <button id="home-button" class="secondary">←&nbsp; HOME</button>
+        <span class="challenge">YOUR CHALLENGE</span>
+      </div>
+      <div class="panel game-card">
+        <h2 id="range" class="range"></h2>
+        <p class="instruction">Type your best guess below!</p>
+        <div id="feedback" class="feedback info" role="status" aria-live="polite">Make your first guess!</div>
+        <form id="guess-form">
+          <input id="guess" class="guess-input" type="number" inputmode="numeric" autocomplete="off" placeholder="Your guess" aria-label="Your number guess">
+          <button id="guess-button" class="primary guess-button" type="submit">CHECK MY GUESS</button>
+        </form>
+        <button id="hint" class="secondary hint-button">GET A HINT&nbsp; · &nbsp;COSTS 1 TRY</button>
+        <div class="attempts"><span id="attempt-label">Attempts remaining</span><span id="attempt-count"></span></div>
+        <div class="progress-track" role="progressbar" aria-label="Attempts remaining"><div id="progress" class="progress-fill"></div></div>
+        <p id="best" class="best"></p>
+        <p id="toast" class="toast" aria-live="polite"></p>
+      </div>
+      <button id="again" class="primary again">PLAY AGAIN</button>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const modes = {
+        Easy: { maximum: 50, attempts: 10 },
+        Medium: { maximum: 100, attempts: 7 },
+        Hard: { maximum: 500, attempts: 10 },
+      };
+      const facts = [
+        "Zero is the only number that cannot be represented in Roman numerals.",
+        "A googol is the number 1 followed by 100 zeros!",
+        "Seven is considered lucky in many cultures around the world.",
+        "For digits 1–9, multiplying by 9 gives a result whose digits add up to 9.",
+      ];
+      const $ = (id) => document.getElementById(id);
+      const home = $("home"), game = $("game"), difficulty = $("difficulty");
+      let secret = 0, triesLeft = 0, maxTries = 0, guessesMade = 0, gameOver = false;
+      let bestScores = {};
+      try { bestScores = JSON.parse(localStorage.getItem("guessNumberBest") || "{}"); } catch (_) { bestScores = {}; }
+
+      function settings() { return modes[difficulty.value]; }
+      function updateModeDescription() {
+        const mode = settings();
+        $("mode-description").textContent = `${difficulty.value}: guess from 1 to ${mode.maximum} with ${mode.attempts} tries.`;
+      }
+      function showFact() { $("fact").textContent = facts[Math.floor(Math.random() * facts.length)]; }
+      function setFeedback(message, kind = "info") {
+        $("feedback").textContent = message;
+        $("feedback").className = `feedback ${kind}`;
+      }
+      function updateStatus() {
+        $("attempt-count").textContent = `${triesLeft} / ${maxTries}`;
+        $("attempt-label").textContent = `Attempts remaining: ${triesLeft} / ${maxTries}`;
+        $("progress").style.width = `${Math.max(0, (triesLeft / maxTries) * 100)}%`;
+        const best = bestScores[difficulty.value];
+        $("best").textContent = best ? `Best: solved in ${best} guess${best === 1 ? "" : "es"}` : "Best: not set yet";
+      }
+      function startNewGame() {
+        const mode = settings();
+        secret = Math.floor(Math.random() * mode.maximum) + 1;
+        maxTries = triesLeft = mode.attempts;
+        guessesMade = 0;
+        gameOver = false;
+        $("range").textContent = `Guess a number from 1 to ${mode.maximum}`;
+        $("guess").disabled = false;
+        $("guess").value = "";
+        $("guess").min = "1";
+        $("guess").max = String(mode.maximum);
+        $("guess-button").disabled = false;
+        $("guess-button").textContent = "CHECK MY GUESS";
+        $("hint").disabled = false;
+        $("toast").textContent = "";
+        setFeedback("Make your first guess!");
+        updateStatus();
+      }
+      function finish(message, won) {
+        gameOver = true;
+        setFeedback(won ? `You're a number wizard! ${message}` : message, won ? "success" : "error");
+        $("guess").disabled = true;
+        $("guess-button").disabled = true;
+        $("guess-button").textContent = "Game over";
+        $("hint").disabled = true;
+        if (won) {
+          const previous = bestScores[difficulty.value];
+          if (!previous || guessesMade < previous) bestScores[difficulty.value] = guessesMade;
+          try { localStorage.setItem("guessNumberBest", JSON.stringify(bestScores)); } catch (_) { /* Storage may be unavailable in private browsing. */ }
+        }
+        updateStatus();
+      }
+      function submitGuess(event) {
+        event.preventDefault();
+        if (gameOver) return;
+        const value = $("guess").value.trim();
+        if (!value) { $("toast").textContent = "Please enter a whole number."; return; }
+        const guess = Number(value), maximum = settings().maximum;
+        if (!Number.isInteger(guess)) { $("toast").textContent = "Please enter a whole number."; return; }
+        if (guess < 1 || guess > maximum) { $("toast").textContent = `Keep your guess between 1 and ${maximum}.`; return; }
+        $("toast").textContent = "";
+        triesLeft--;
+        guessesMade++;
+        $("guess").value = "";
+        if (guess === secret) {
+          finish(`You found it in ${guessesMade} guess${guessesMade === 1 ? "" : "es"}.`, true);
+        } else if (triesLeft === 0) {
+          finish(`No attempts left. The number was ${secret}.`, false);
+        } else {
+          setFeedback(`Not quite — try a number ${guess < secret ? "higher" : "lower"}.`);
+          updateStatus();
+          $("guess").focus();
+        }
+      }
+      function getHint() {
+        if (gameOver) return;
+        if (triesLeft <= 1) { $("toast").textContent = "Save your last attempt for a guess!"; return; }
+        triesLeft--;
+        const parity = secret % 2 === 0 ? "even" : "odd";
+        $("toast").textContent = "";
+        setFeedback(`Hint: the secret number is ${parity}. You used 1 attempt.`);
+        updateStatus();
+      }
+      function showGame() { home.hidden = true; game.hidden = false; startNewGame(); $("guess").focus(); }
+      function showHome() { game.hidden = true; home.hidden = false; }
+
+      difficulty.addEventListener("change", updateModeDescription);
+      $("play").addEventListener("click", showGame);
+      $("home-button").addEventListener("click", showHome);
+      $("again").addEventListener("click", startNewGame);
+      $("guess-form").addEventListener("submit", submitGuess);
+      $("hint").addEventListener("click", getHint);
+      $("another-fact").addEventListener("click", showFact);
+      updateModeDescription();
+      showFact();
+    })();
+  </script>
+</body>
+</html>

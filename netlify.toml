@@ -1,0 +1,25 @@
+# Netlify configuration for the "Guess the Number!" static site.
+# Docs: https://docs.netlify.com/configure-builds/file-based-configuration/
+
+[build]
+  # The site is a single static HTML file at the repository root,
+  # so there is no build step and the root folder is published as-is.
+  publish = "."
+  command = ""
+
+# Security headers for every page.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    # The page uses inline <style> and <script> blocks and loads nothing external.
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+
+# Always revalidate HTML so new deploys show up immediately.
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
